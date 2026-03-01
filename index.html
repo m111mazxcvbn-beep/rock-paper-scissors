@@ -1,0 +1,692 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>حجر | ورق | مقص — أول من يصل 3 يفوز</title>
+<style>
+  :root{
+    --bg1:#0f172a; --bg2:#0b486b;
+    --card:#0f172a; --accent:#7ee7c7;
+    --glass: rgba(255,255,255,0.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    font-family: system-ui,-apple-system,Segoe UI,Roboto,'Almarai',sans-serif;
+    background:linear-gradient(180deg,var(--bg1),var(--bg2));
+    color:#e6f0f3;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  .stage{
+    width:100%;max-width:920px;padding:20px;display:flex;flex-direction:column;gap:18px;
+  }
+
+  .card{
+    background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border-radius:14px;padding:18px;backdrop-filter: blur(6px);
+    box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+  }
+
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .title{font-size:20px;font-weight:700;display:flex;flex-direction:column}
+  .subtitle{font-size:13px;color:rgba(255,255,255,0.7);margin-top:6px}
+
+  .center{display:flex;flex-direction:column;align-items:center;gap:12px;padding:8px}
+  .start-btn{
+    appearance:none;border:0;outline:0;padding:14px 26px;border-radius:999px;
+    background:linear-gradient(90deg,var(--accent),#56c0ff);
+    color:#042018;font-weight:800;font-size:16px;box-shadow:0 10px 30px rgba(13,58,64,0.12);
+    cursor:pointer;transition:all 0.3s ease;
+  }
+  .start-btn:hover{transform:translateY(-2px);box-shadow:0 12px 35px rgba(13,58,64,0.2)}
+  .start-btn:active{transform:translateY(0)}
+
+  .hud{
+    display:flex;gap:12px;align-items:center;font-weight:700;flex-wrap:wrap;
+  }
+  .score-box{
+    background:var(--glass);padding:8px 12px;border-radius:10px;color:#dffcf0;
+    min-width:120px;text-align:center;font-size:15px;
+  }
+  
+  .silver-box{
+    background:linear-gradient(135deg,#b8b8b8,#8a8a8a);
+    padding:6px 10px;border-radius:10px;color:#4a4a4a;
+    min-width:96px;text-align:center;font-size:12px;font-weight:bold;
+    box-shadow:0 3px 8px rgba(138,138,138,0.4),inset 0 1px 2px rgba(200,200,200,0.6);
+    display:flex;align-items:center;justify-content:center;gap:5px;
+  }
+
+  .silver-coin{
+    width:14px;height:14px;border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, #d0d0d0, #a8a8a8, #7a7a7a);
+    box-shadow:0 1px 3px rgba(0,0,0,0.4),inset -1px -1px 1px rgba(0,0,0,0.3),inset 1px 1px 1px rgba(200,200,200,0.5);
+    display:flex;align-items:center;justify-content:center;
+    font-size:9px;
+  }
+
+  .swap-btn{
+    background:linear-gradient(90deg,#ff9800,#ffc107);border:none;padding:8px 16px;border-radius:8px;
+    color:#042018;font-weight:bold;cursor:pointer;font-size:14px;transition:all 0.3s ease;
+  }
+  .swap-btn:hover{transform:scale(1.05)}
+  .swap-btn:active{transform:scale(0.95)}
+
+  .top-controls{
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end;
+  }
+
+  .board{display:flex;flex-direction:column;gap:12px;align-items:center;padding:16px}
+  .choices{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  .choice{
+    width:110px;height:110px;border-radius:14px;display:flex;align-items:center;justify-content:center;
+    font-size:36px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.04);box-shadow:0 8px 18px rgba(2,6,23,0.5);
+    touch-action: manipulation; user-select:none;cursor:pointer;transition:all 0.2s ease;
+  }
+  .choice:hover{background:linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.05));border-color:rgba(255,255,255,0.1)}
+  .choice:active{transform:translateY(3px) scale(0.98)}
+
+  .result-bar{display:flex;gap:12px;align-items:center;justify-content:center;margin-top:6px}
+  .result-text{font-size:16px;font-weight:800;padding:8px 14px;border-radius:999px;background:rgba(0,0,0,0.25);}
+
+  .controls-row{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px;flex-wrap:wrap}
+  .mute{
+    background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;
+    color:rgba(255,255,255,0.85);cursor:pointer;transition:all 0.3s ease;
+  }
+  .mute:hover{background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12)}
+
+  .flash{
+    position:fixed;left:0;right:0;top:0;bottom:0;pointer-events:none;
+    mix-blend-mode:screen;opacity:0;transition:opacity 250ms ease;
+  }
+  .flash.show{opacity:0.9}
+
+  .stats-section{
+    display:flex;flex-direction:column;gap:8px;padding:12px;background:rgba(255,255,255,0.02);border-radius:10px;margin-top:12px;
+  }
+  .stat-item{
+    display:flex;justify-content:space-between;align-items:center;font-size:14px;color:rgba(255,255,255,0.8);
+  }
+  .stat-label{font-weight:600;}
+  .stat-value{color:var(--accent);font-weight:700;}
+
+  .shop-container{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;padding:16px;
+  }
+  .shop-card{
+    background:linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02));border-radius:14px;padding:16px;
+    border:1px solid rgba(255,255,255,0.1);display:flex;flex-direction:column;align-items:center;gap:12px;transition:all 0.3s ease;
+  }
+  .shop-card:hover{background:linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04));border-color:rgba(255,255,255,0.2);transform:translateY(-4px);}
+  .shop-icon{
+    font-size:48px;width:80px;height:80px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,0.05);border-radius:12px;
+  }
+  .shop-name{
+    font-size:16px;font-weight:700;text-align:center;
+  }
+  .shop-price{
+    display:flex;align-items:center;gap:6px;font-size:14px;color:var(--accent);font-weight:bold;
+  }
+  .buy-btn{
+    width:100%;padding:10px;background:linear-gradient(90deg,var(--accent),#56c0ff);color:#042018;border:none;border-radius:8px;
+    font-weight:700;cursor:pointer;transition:all 0.3s ease;margin-top:8px;
+  }
+  .buy-btn:hover{transform:scale(1.02);box-shadow:0 6px 20px rgba(126,231,199,0.3);}
+  .buy-btn:active{transform:scale(0.98);}
+  .buy-btn:disabled{
+    opacity:0.5;cursor:not-allowed;transform:none;
+  }
+  .back-btn-shop{
+    background:transparent;border:1px solid rgba(255,255,255,0.2);padding:10px 20px;border-radius:8px;color:rgba(255,255,255,0.8);
+    cursor:pointer;transition:all 0.3s ease;font-weight:600;margin-bottom:16px;
+  }
+  .back-btn-shop:hover{background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.4);}
+
+  .leaderboard-table{
+    width:100%;border-collapse:collapse;margin-top:16px;
+  }
+  .leaderboard-table thead{
+    background:rgba(126,231,199,0.1);
+  }
+  .leaderboard-table th{
+    padding:12px;text-align:right;font-weight:700;color:var(--accent);border-bottom:2px solid rgba(126,231,199,0.3);
+  }
+  .leaderboard-table td{
+    padding:12px;border-bottom:1px solid rgba(255,255,255,0.1);
+  }
+  .leaderboard-table tr:hover{
+    background:rgba(255,255,255,0.05);
+  }
+  .rank-badge{
+    display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;
+    background:linear-gradient(90deg,var(--accent),#56c0ff);color:#042018;font-weight:700;font-size:14px;
+  }
+  .rank-1{background:linear-gradient(90deg,#FFD700,#FFA500);}
+  .rank-2{background:linear-gradient(90deg,#C0C0C0,#808080);}
+  .rank-3{background:linear-gradient(90deg,#CD7F32,#8B4513);}
+
+  .leaderboard-btn{
+    background:linear-gradient(90deg,#9c27b0,#673ab7);border:none;padding:8px 16px;border-radius:8px;
+    color:#fff;font-weight:bold;cursor:pointer;font-size:14px;transition:all 0.3s ease;
+  }
+  .leaderboard-btn:hover{transform:scale(1.05)}
+  .leaderboard-btn:active{transform:scale(0.95)}
+
+  @media (max-width:420px){
+    .choice{width:86px;height:86px;font-size:28px}
+    .score-box{min-width:80px;font-size:13px}
+    .start-btn{padding:12px 18px}
+    .silver-box{min-width:85px;font-size:11px;}
+    .top-controls{justify-content:center}
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="card header">
+    <header style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+      <div class="title">
+        <div style="display:flex;gap:8px;align-items:center">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" style="border-radius:8px;background:linear-gradient(90deg,#8ef0d0,#7ad6ff);padding:4px">
+            <path d="M12 2v20" stroke="#042018" stroke-width="2" stroke-linecap="round"/>
+            <path d="M2 12h20" stroke="#042018" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div>لعبة حجر ✦ ورق ✦ مقص</div>
+        </div>
+        <div class="subtitle">المنافسة ضد الكمبيوتر — افز 3 مرات لتنتصر</div>
+      </div>
+      <div class="top-controls">
+        <div class="silver-box" id="silverDisplay">
+          <div class="silver-coin"></div>
+          <span id="silverCount">0</span>
+        </div>
+        <button class="swap-btn" id="swapBtn">🔄 استبدال</button>
+      </div>
+    </header>
+  </div>
+
+  <!-- شاشة البداية -->
+  <div class="card center" id="intro">
+    <div style="max-width:720px;text-align:center">
+      <p style="margin:6px 0 12px;color:rgba(255,255,255,0.85)">اضغط ابدأ للعب — أول من يصل إلى 3 انتصارات يفوز.</p>
+      
+      <!-- قسم الإحصائيات -->
+      <div class="stats-section">
+        <div class="stat-item">
+          <span class="stat-label">إجمالي المباريات:</span>
+          <span class="stat-value" id="totalGames">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">الانتصارات:</span>
+          <span class="stat-value" id="wonGames">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">نسبة الفوز:</span>
+          <span class="stat-value" id="winRate">0%</span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
+        <button class="start-btn" id="startBtn">ابدأ اللعبة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- لعبة عادية -->
+  <div class="card board" id="gameUI" style="display:none">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center">
+      <div style="text-align:center">
+        <div style="font-size:13px;color:rgba(255,255,255,0.7)">اختيارك</div>
+        <div id="playerPick" style="font-size:36px;margin-top:6px">—</div>
+      </div>
+      <div style="text-align:center">
+        <div style="font-size:13px;color:rgba(255,255,255,0.7)">اختيار الكمبيوتر</div>
+        <div id="cpuPick" style="font-size:36px;margin-top:6px">—</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:12px;align-items:center;justify-content:center;margin-top:12px;flex-wrap:wrap">
+      <div class="score-box" id="playerScore">أنت: 0</div>
+      <div class="score-box" id="cpuScore">الكمبيوتر: 0</div>
+    </div>
+
+    <div class="result-bar">
+      <div class="result-text" id="roundResult">ابدأ باختيارك</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;align-items:center;gap:8px;margin-top:8px">
+      <div class="choices" id="choicesRow">
+        <div class="choice" data-choice="rock">✊</div>
+        <div class="choice" data-choice="paper">✋</div>
+        <div class="choice" data-choice="scissors">✌️</div>
+      </div>
+      <div class="controls-row">
+        <button class="mute" id="muteBtn">🔊 إيقاف/تشغيل الصوت</button>
+        <button class="mute" id="backBtn">← العودة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- صفحة المتجر -->
+  <div class="card center" id="shopUI" style="display:none">
+    <div style="width:100%;">
+      <button class="back-btn-shop" id="backFromShop">← العودة</button>
+      <h2 style="text-align:center;margin:0 0 20px 0;font-size:24px;">متجر الشحن</h2>
+      <div class="silver-box" style="margin:0 auto 20px;width:fit-content;">
+        <div class="silver-coin"></div>
+        <span id="shopSilverCount">0</span>
+      </div>
+      <div class="shop-container">
+        <div class="shop-card">
+          <div class="shop-icon"><img src="pubg-logo.png" style="width:60px;height:60px;object-fit:contain;"></div>
+          <div class="shop-name">PUBG Mobile</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.7);">60 UC</div>
+          <div class="shop-price">
+            <div class="silver-coin" style="width:16px;height:16px;"></div>
+            <span>500</span>
+          </div>
+          <button class="buy-btn" data-item="pubg">شراء</button>
+        </div>
+        <div class="shop-card">
+          <div class="shop-icon"><img src="freefire-logo.png" style="width:60px;height:60px;object-fit:contain;"></div>
+          <div class="shop-name">Free Fire</div>
+          <div style="font-size:13px;color:rgba(255,255,255,0.7);">100 Diamonds</div>
+          <div class="shop-price">
+            <div class="silver-coin" style="width:16px;height:16px;"></div>
+            <span>500</span>
+          </div>
+          <button class="buy-btn" data-item="freefire">شراء</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- صفحة المتصدرين -->
+  <div class="card center" id="leaderboardUI" style="display:none">
+    <div style="width:100%;">
+      <button class="back-btn-shop" id="backFromLeaderboard">← العودة</button>
+      <h2 style="text-align:center;margin:0 0 20px 0;font-size:24px;">🏆 لوحة المتصدرين</h2>
+      <table class="leaderboard-table">
+        <thead>
+          <tr>
+            <th>الترتيب</th>
+            <th>اللاعب</th>
+            <th>الانتصارات</th>
+          </tr>
+        </thead>
+        <tbody id="leaderboardBody">
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<canvas id="flashCanvas" class="flash"></canvas>
+
+<script>
+(() => {
+  const intro = document.getElementById('intro');
+  const gameUI = document.getElementById('gameUI');
+  const shopUI = document.getElementById('shopUI');
+
+  const playerScoreEl = document.getElementById('playerScore');
+  const cpuScoreEl = document.getElementById('cpuScore');
+  const silverDisplay = document.getElementById('silverDisplay');
+  const silverCount = document.getElementById('silverCount');
+  const shopSilverCount = document.getElementById('shopSilverCount');
+  const playerPickEl = document.getElementById('playerPick');
+  const cpuPickEl = document.getElementById('cpuPick');
+  const roundResultEl = document.getElementById('roundResult');
+  const choicesRow = document.getElementById('choicesRow');
+  const startBtn = document.getElementById('startBtn');
+  const swapBtn = document.getElementById('swapBtn');
+  const muteBtn = document.getElementById('muteBtn');
+  const backBtn = document.getElementById('backBtn');
+  const backFromShop = document.getElementById('backFromShop');
+  const buyBtns = document.querySelectorAll('.buy-btn');
+  const flashCanvas = document.getElementById('flashCanvas');
+  const totalGamesEl = document.getElementById('totalGames');
+  const wonGamesEl = document.getElementById('wonGames');
+  const winRateEl = document.getElementById('winRate');
+
+  let playerScore = 0;
+  let cpuScore = 0;
+  let playerRoundWins = 0;
+  let cpuRoundWins = 0;
+  let currentRound = 1;
+  let silverCoins = parseInt(localStorage.getItem('silverCoins') || '0');
+  let totalGames = parseInt(localStorage.getItem('totalGames') || '0');
+  let wonGames = parseInt(localStorage.getItem('wonGames') || '0');
+  let playerName = localStorage.getItem('playerName') || 'أنت';
+  const winTarget = 3;
+  const roundsTarget = 2;
+  const choices = ['rock', 'paper', 'scissors'];
+  const emoji = { rock: '✊', paper: '✋', scissors: '✌️' };
+
+  let audioCtx = null;
+  let bgGain = null;
+  let bgOsc1 = null;
+  let bgOsc2 = null;
+  let soundEnabled = true;
+
+  function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    bgOsc1 = audioCtx.createOscillator();
+    bgOsc1.type = 'sine';
+    bgOsc1.frequency.value = 110;
+    bgOsc2 = audioCtx.createOscillator();
+    bgOsc2.type = 'sine';
+    bgOsc2.frequency.value = 220;
+    bgGain = audioCtx.createGain();
+    bgGain.gain.value = 0.0009;
+    bgOsc1.connect(bgGain);
+    bgOsc2.connect(bgGain);
+    bgGain.connect(audioCtx.destination);
+    bgOsc1.start();
+    bgOsc2.start();
+  }
+
+  function playClick() {
+    if (!audioCtx || !soundEnabled) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(600, t);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.1, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    o.stop(t + 0.3);
+  }
+
+  function playWin() {
+    if (!audioCtx || !soundEnabled) return;
+    const t = audioCtx.currentTime;
+    const freqs = [660, 880, 990];
+    freqs.forEach((f, i) => {
+      const o = audioCtx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(f, t + i * 0.08);
+      const g = audioCtx.createGain();
+      g.gain.setValueAtTime(0.001, t + i * 0.08);
+      g.gain.exponentialRampToValueAtTime(0.12, t + i * 0.08 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.35);
+      o.connect(g);
+      g.connect(audioCtx.destination);
+      o.start(t + i * 0.08);
+      o.stop(t + i * 0.08 + 0.45);
+    });
+  }
+
+  function playLose() {
+    if (!audioCtx || !soundEnabled) return;
+    const t = audioCtx.currentTime;
+    const o = audioCtx.createOscillator();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(220, t);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    o.connect(g);
+    g.connect(audioCtx.destination);
+    o.start();
+    o.stop(t + 0.55);
+  }
+
+  const flashCtx = flashCanvas.getContext('2d');
+  function resizeFlash() {
+    flashCanvas.width = innerWidth;
+    flashCanvas.height = innerHeight;
+    flashCanvas.style.pointerEvents = 'none';
+  }
+  window.addEventListener('resize', resizeFlash);
+  resizeFlash();
+
+  function showFlash(color = '#fff', duration = 450) {
+    if (!flashCtx) return;
+    flashCanvas.classList.add('show');
+    flashCtx.clearRect(0, 0, flashCanvas.width, flashCanvas.height);
+    flashCtx.fillStyle = color;
+    flashCtx.globalAlpha = 0.18;
+    flashCtx.fillRect(0, 0, flashCanvas.width, flashCanvas.height);
+    setTimeout(() => {
+      flashCanvas.classList.remove('show');
+      flashCtx.clearRect(0, 0, flashCanvas.width, flashCanvas.height);
+    }, duration);
+  }
+
+  function cpuChoice() {
+    return choices[Math.floor(Math.random() * 3)];
+  }
+
+  function decide(playerChoice, cpuChoice) {
+    if (playerChoice === cpuChoice) return 'tie';
+    if (
+      (playerChoice === 'rock' && cpuChoice === 'scissors') ||
+      (playerChoice === 'scissors' && cpuChoice === 'paper') ||
+      (playerChoice === 'paper' && cpuChoice === 'rock')
+    ) {
+      return 'player';
+    }
+    return 'cpu';
+  }
+
+  function updateDisplay() {
+    playerScoreEl.textContent = 'أنت: ' + playerScore;
+    cpuScoreEl.textContent = 'الكمبيوتر: ' + cpuScore;
+    silverCount.textContent = silverCoins;
+  }
+
+  function updateStats() {
+    totalGamesEl.textContent = totalGames;
+    wonGamesEl.textContent = wonGames;
+    const rate = totalGames === 0 ? 0 : Math.round((wonGames / totalGames) * 100);
+    winRateEl.textContent = rate + '%';
+  }
+
+
+
+  function showResult(text, type) {
+    roundResultEl.textContent = text;
+    if (type === 'win') {
+      roundResultEl.style.background = 'linear-gradient(90deg,#9CF6D9,#7ad6ff)';
+    } else if (type === 'lose') {
+      roundResultEl.style.background = 'linear-gradient(90deg,#ff9b9b,#ff6a6a)';
+    } else {
+      roundResultEl.style.background = 'rgba(0,0,0,0.25)';
+    }
+  }
+
+  function disableChoices() {
+    choicesRow.querySelectorAll('.choice').forEach(el => {
+      el.style.pointerEvents = 'none';
+    });
+  }
+
+  function enableChoices() {
+    choicesRow.querySelectorAll('.choice').forEach(el => {
+      el.style.pointerEvents = 'auto';
+    });
+  }
+
+  function resetRound() {
+    playerScore = 0;
+    cpuScore = 0;
+    playerPickEl.textContent = '—';
+    cpuPickEl.textContent = '—';
+    updateDisplay();
+    showResult('اختر: حجر، ورق، أو مقص', null);
+    enableChoices();
+  }
+
+  function endGame(winner) {
+    disableChoices();
+    totalGames++;
+    localStorage.setItem('totalGames', totalGames);
+    
+    if (winner === 'player') {
+      showResult('مبروك! فزت باللعبة 🎉', 'win');
+      playWin();
+      showFlash('#b6ffd6', 900);
+      silverCoins += 1;
+      wonGames++;
+      localStorage.setItem('silverCoins', silverCoins);
+      localStorage.setItem('wonGames', wonGames);
+    } else {
+      showResult('خسرت... الكمبيوتر فاز 🥲', 'lose');
+      playLose();
+      showFlash('#ffdfdf', 900);
+    }
+    
+    updateDisplay();
+    updateStats();
+    
+    setTimeout(() => {
+      intro.style.display = 'flex';
+      gameUI.style.display = 'none';
+      resetRound();
+    }, 2000);
+  }
+
+  function onPlayerPick(pick) {
+    if (!audioCtx) initAudio();
+    playClick();
+    
+    disableChoices();
+    
+    const cpu = cpuChoice();
+    playerPickEl.textContent = emoji[pick];
+    cpuPickEl.textContent = emoji[cpu];
+    
+    const winner = decide(pick, cpu);
+    
+    if (winner === 'player') {
+      playerScore++;
+      updateDisplay();
+      showResult('فوز الجولة ✓', 'win');
+      playWin();
+      showFlash('#b6ffd6', 220);
+    } else if (winner === 'cpu') {
+      cpuScore++;
+      updateDisplay();
+      showResult('خسارة الجولة ✗', 'lose');
+      playLose();
+      showFlash('#ffdfdf', 220);
+    } else {
+      showResult('تعادلت الجولة —', null);
+    }
+    
+    setTimeout(() => {
+      if (playerScore >= winTarget || cpuScore >= winTarget) {
+        endGame(playerScore > cpuScore ? 'player' : 'cpu');
+      } else {
+        enableChoices();
+      }
+    }, 400);
+  }
+
+  startBtn.addEventListener('click', () => {
+    if (!audioCtx) initAudio();
+    intro.style.display = 'none';
+    gameUI.style.display = 'flex';
+    resetRound();
+    playClick();
+  });
+
+
+
+  choicesRow.querySelectorAll('.choice').forEach(el => {
+    el.addEventListener('click', () => {
+      onPlayerPick(el.dataset.choice);
+    });
+    el.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      el.classList.add('active');
+      onPlayerPick(el.dataset.choice);
+    });
+    el.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      el.classList.remove('active');
+    });
+  });
+
+  swapBtn.addEventListener('click', () => {
+    if (!audioCtx) initAudio();
+    playClick();
+    intro.style.display = 'none';
+    shopUI.style.display = 'flex';
+    shopSilverCount.textContent = silverCoins;
+  });
+
+  backFromShop.addEventListener('click', () => {
+    if (!audioCtx) initAudio();
+    playClick();
+    shopUI.style.display = 'none';
+    intro.style.display = 'flex';
+  });
+
+  buyBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (!audioCtx) initAudio();
+      const price = 500;
+      if (silverCoins >= price) {
+        silverCoins -= price;
+        localStorage.setItem('silverCoins', silverCoins);
+        shopSilverCount.textContent = silverCoins;
+        silverCount.textContent = silverCoins;
+        playWin();
+        showFlash('#b6ffd6', 500);
+        btn.textContent = 'تم الشراء!';
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = 'شراء';
+          btn.disabled = false;
+        }, 2000);
+      } else {
+        playLose();
+        showFlash('#ffdfdf', 500);
+        btn.textContent = 'فضة قليلة!';
+        setTimeout(() => {
+          btn.textContent = 'شراء';
+        }, 1500);
+      }
+    });
+  });
+
+  muteBtn.addEventListener('click', () => {
+    if (!audioCtx) initAudio();
+    soundEnabled = !soundEnabled;
+    bgGain.gain.value = soundEnabled ? 0.0009 : 0.0;
+    muteBtn.textContent = soundEnabled ? '🔊 إيقاف/تشغيل الصوت' : '🔈 الصوت مكتوم';
+  });
+
+  backBtn.addEventListener('click', () => {
+    intro.style.display = 'flex';
+    gameUI.style.display = 'none';
+    resetRound();
+    playClick();
+  });
+
+  updateDisplay();
+  updateStats();
+  showResult('اضغط ابدأ للعب', null);
+
+  document.body.addEventListener('touchmove', function(e) {
+    if (e.target.classList && e.target.classList.contains('choice')) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+})();
+</script>
+</body>
+</html>
